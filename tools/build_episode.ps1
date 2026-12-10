@@ -13,6 +13,15 @@ foreach ($id in $Episode) {
     if (-not (Test-Path $scene)) { throw "missing scene source: $scene" }
     if (-not (Test-Path $cards)) { throw "missing caption spec: $cards" }
 
+    # the 3D label atlas is generated once into the kit and copied with it
+    $labelsPng = Join-Path $global:KIT_DIR 'project\textures\labels.png'
+    $labelsAs  = Join-Path $global:KIT_DIR 'project\lib\labels.as'
+    if (-not (Test-Path $labelsPng) -or -not (Test-Path $labelsAs)) {
+        $labelScript = Join-Path $PSScriptRoot 'make_labels.py'
+        $kitProject = Join-Path $global:KIT_DIR 'project'
+        Invoke-Py $labelScript $kitProject
+    }
+
     $proj = Join-Path $global:SERIES_DIR "$id\project"
     New-Item -ItemType Directory -Force -Path $proj, (Join-Path $proj 'textures'), (Join-Path $proj 'renders') | Out-Null
     Copy-Item (Join-Path $global:KIT_DIR 'project\*') $proj -Recurse -Force
@@ -41,4 +50,5 @@ foreach ($id in $Episode) {
 
     Write-Host ("  built {0} [{1}] {2}x{3}@{4}  -  {5}" -f $id, $Mode, $w, $h, $fps, $meta.Title) -ForegroundColor DarkGray
 }
+
 
